@@ -142,12 +142,17 @@ function renderAll(){
     el.style.gridTemplateColumns = ed ? "1fr" : "";
     el.innerHTML = ed ? editorHTML(sec) : DATA[sec].map(PUBLIC[sec]).join("");
   });
-  const pe = $("picfair-edit");
+  const pe = $("store-edit");
   if(pe){
     pe.classList.toggle("hidden", !editing);
-    if(editing) pe.innerHTML = `<label>Picfair store link<input type="text" id="picfair-input" value="${esc(DATA.picfair)}" autocapitalize="off" autocomplete="off"></label>`;
+    if(editing) pe.innerHTML =
+      `<label>Picfair store link<input type="text" id="picfair-input" value="${esc(DATA.picfair)}" autocapitalize="off" autocomplete="off"></label>` +
+      `<label>Gumroad store link<input type="text" id="gumroad-input" value="${esc(DATA.gumroad)}" autocapitalize="off" autocomplete="off"></label>`;
   }
   document.querySelectorAll("[data-picfair]").forEach(a => { a.href = DATA.picfair || "#"; });
+  document.querySelectorAll("[data-gumroad]").forEach(a => { a.href = DATA.gumroad || "#"; });
+  const gb = $("gumroad-block");
+  if(gb) gb.classList.toggle("hidden", !DATA.gumroad && !editing);   // hidden until a link is added
   document.querySelectorAll("[data-count]").forEach(el => { const f = COUNT[el.dataset.count]; if(f) el.textContent = f(); });
   document.querySelectorAll("[data-preview]").forEach(el => {
     const html = previewHTML(el.dataset.preview);
@@ -164,6 +169,7 @@ async function load(){
     if(!Array.isArray(DATA.apps)) DATA.apps = DEFAULT_APPS.map(a => ({...a}));
     for(const k of Object.keys(SCHEMA)) if(!Array.isArray(DATA[k])) DATA[k] = [];
     if(typeof DATA.picfair !== "string") DATA.picfair = "";
+    if(typeof DATA.gumroad !== "string") DATA.gumroad = "";
     renderAll();
   }catch(e){
     const box = $("load-error");
@@ -239,6 +245,7 @@ async function save(){
                            .filter(it => SCHEMA[sec].fields.some(([k]) => k !== "color" && it[k]));
     }
     DATA.picfair = (DATA.picfair || "").trim();
+    DATA.gumroad = (DATA.gumroad || "").trim();
     const cur = await gh("GET", `data.json?ref=${BRANCH}`);
     await gh("PUT", "data.json", {
       message: "Update site content",
@@ -294,6 +301,7 @@ async function upload(sec, i, key){
 document.addEventListener("input", e => {
   const t = e.target;
   if(t.id === "picfair-input"){ DATA.picfair = t.value; dirty = true; return; }
+  if(t.id === "gumroad-input"){ DATA.gumroad = t.value; dirty = true; return; }
   if(!editing || !t.dataset || !t.dataset.sec) return;
   DATA[t.dataset.sec][+t.dataset.i][t.dataset.f] = t.value; dirty = true;
 });
