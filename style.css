@@ -204,8 +204,8 @@ body.editing{padding-bottom:6rem}
 .ed-imgrow input[type=text]{flex:1;min-width:0}
 .ed-tools{display:flex;gap:.45rem;flex-wrap:wrap}
 .ed-add{grid-column:1/-1}
-.editlink{background:none;border:0;color:var(--mute);font:inherit;font-size:.9rem;cursor:pointer;
-  text-decoration:underline;padding:.3rem;margin-left:.4rem}
+.editlink{background:none;border:0;color:var(--mute);font:inherit;font-size:1.2rem;line-height:1;cursor:pointer;
+  text-decoration:none;opacity:.55;padding:.6rem .9rem;margin-left:.2rem}
 .hidden{display:none !important}
 .loaderr{padding:2rem 0;color:var(--dim);text-align:center;font-size:1.05rem}
 .rd{font-size:.82rem;color:var(--mute);text-align:center;letter-spacing:.06em}
