@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 Register · Badcode.Studio</title>
+<meta name="description" content="The 2026 Register: 10,391 notable lives, searchable by name. Name, dates and accomplishment.">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=archivo:400,500,600,700,800|cormorant-garamond:500,500i,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#08070b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+.reg-note{color:var(--dim);font-size:1.12rem;max-width:46ch;margin-bottom:1.4rem}
+.reg-controls{display:grid;gap:.9rem;margin-bottom:1rem}
+.reg-controls input[type=search],.reg-controls select{
+  width:100%;min-height:58px;padding:.7rem 1rem;font:inherit;font-size:1.3rem;color:var(--bone);
+  background:var(--panel);border:2px solid var(--line-2);border-radius:12px}
+.reg-controls input[type=search]:focus,.reg-controls select:focus{outline:2px solid var(--gold);outline-offset:2px}
+.reg-check{display:flex;align-items:center;gap:.7rem;font-size:1.15rem;color:var(--dim)}
+.reg-check input{width:26px;height:26px;accent-color:var(--crimson)}
+.reg-count{font-size:1.15rem;font-weight:700;color:var(--gold);margin:.6rem 0 1rem}
+.reg-list{display:grid;gap:.7rem}
+.reg-row{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem}
+.reg-row .nm{font-size:1.3rem;font-weight:800;line-height:1.25}
+.reg-row .nm span{color:var(--gold);font-weight:700}
+.reg-row .dt{color:var(--mute);font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin:.15rem 0 .35rem}
+.reg-row .ds{font-size:1.15rem;color:var(--bone)}
+.reg-more{margin:1.2rem 0}
+.reg-tools{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.reg-small{color:var(--mute);font-size:1rem;margin-top:1.4rem;max-width:60ch}
+.reg-small a{color:var(--gold)}
+</style>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</head>
+<body>
+
+<nav class="bar" aria-label="Pages">
+  <div class="wrap">
+    <a href="index.html">Home</a><a href="books.html">Books</a><a href="music.html">Music</a><a href="video.html">Video</a><a href="apps.html">Apps</a><a href="photos.html" aria-current="page">Extras</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="page-head"><h1 class="page-title">2026 Register</h1></header>
+  <div class="content">
+    <p class="reg-note">10,391 notable lives, January 1 to December 26, 2026. Name, age and accomplishment. Search by name below.</p>
+
+    <div class="reg-controls">
+      <input type="search" id="q" placeholder="Type a name" aria-label="Search by name" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <select id="month" aria-label="Month">
+        <option value="">All months</option>
+        <option value="01">January</option><option value="02">February</option><option value="03">March</option>
+        <option value="04">April</option><option value="05">May</option><option value="06">June</option>
+        <option value="07">July</option><option value="08">August</option><option value="09">September</option>
+        <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+      </select>
+      <label class="reg-check"><input type="checkbox" id="desc"> Also search the accomplishments</label>
+    </div>
+
+    <div class="reg-count" id="count" role="status" aria-live="polite">Loading the Register&hellip;</div>
+    <div class="reg-list" id="list"></div>
+    <div class="reg-more"><button class="btn ghost hidden" id="more" type="button">Show more</button></div>
+
+    <div class="reg-tools">
+      <button class="btn" id="csv" type="button" disabled>Download all as a spreadsheet (CSV)</button>
+      <a class="btn ghost" href="photos.html">Back to Extras</a>
+    </div>
+    <p class="reg-small">A &#9632; in a name means the original list could not show that letter. Searching treats it as any letter, so typing the plain spelling still finds it.</p>
+    <p class="reg-small">Source: Wikipedia, <a href="https://en.wikipedia.org/wiki/Deaths_in_2026" target="_blank" rel="noopener">Deaths in 2026</a>, by month. Text from Wikipedia is available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+  </div>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <p>Production inquiries and custom work:<br>
+    <a href="mailto:contact@badcode.studio">contact@badcode.studio</a></p>
+    <p style="margin-top:1rem">&copy; 2026 Badcode.Studio</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var CHUNKS = 15, PAGE = 100;
+  var MON = ["","January","February","March","April","May","June","July","August","September","October","November","December"];
+  var rows = [];            // [name, age, "MM-DD", description, normName, normAll]
+  var found = [], shown = 0;
+  var $ = function(id){ return document.getElementById(id); };
+  var q = $("q"), month = $("month"), desc = $("desc"), list = $("list"), count = $("count"), more = $("more"), csv = $("csv");
+
+  function norm(s){
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+      .replace(/ł/g,"l").replace(/ø/g,"o").replace(/đ/g,"d").replace(/ß/g,"ss").replace(/æ/g,"ae").replace(/œ/g,"oe").replace(/ı/g,"i");
+  }
+  function esc(s){ return s.replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function prettyDate(md){ var p = md.split("-"); return MON[+p[0]] + " " + (+p[1]); }
+
+  function tokenRegex(t){
+    var out = "";
+    for(var i=0;i<t.length;i++){
+      var c = t[i];
+      out += /[a-z]/.test(c) ? "[" + c + "\u25A0]" : c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    }
+    return new RegExp(out);
+  }
+
+  function run(){
+    var text = norm(q.value).trim(), m = month.value;
+    var toks = text ? text.split(/\s+/).map(tokenRegex) : [];
+    var inDesc = desc.checked;
+    found = [];
+    for(var i=rows.length-1;i>=0;i--){            // newest first
+      var r = rows[i];
+      if(m && r[2].slice(0,2) !== m) continue;
+      var hay = inDesc ? r[5] : r[4], ok = true;
+      for(var k=0;k<toks.length;k++){ if(!toks[k].test(hay)){ ok = false; break; } }
+      if(ok) found.push(r);
+    }
+    shown = 0; list.innerHTML = "";
+    count.textContent = found.length.toLocaleString() + (found.length === 1 ? " result" : " results") + (text ? "" : ", newest first");
+    draw();
+  }
+  function draw(){
+    var end = Math.min(shown + PAGE, found.length), html = "";
+    for(var i=shown;i<end;i++){
+      var r = found[i];
+      html += '<div class="reg-row"><div class="nm">' + esc(r[0]) + (r[1] ? ' <span>' + esc(r[1]) + '</span>' : '') + '</div>' +
+              '<div class="dt">' + prettyDate(r[2]) + ', 2026</div><div class="ds">' + esc(r[3]) + '</div></div>';
+    }
+    list.insertAdjacentHTML("beforeend", html);
+    shown = end;
+    more.classList.toggle("hidden", shown >= found.length);
+    more.textContent = "Show more (" + (found.length - shown).toLocaleString() + " left)";
+  }
+
+  var timer;
+  q.addEventListener("input", function(){ clearTimeout(timer); timer = setTimeout(run, 120); });
+  month.addEventListener("change", run);
+  desc.addEventListener("change", run);
+  more.addEventListener("click", draw);
+
+  csv.addEventListener("click", function(){
+    var lines = ["Name,Age,Date,Description"];
+    function cell(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }
+    for(var i=0;i<rows.length;i++){ var r = rows[i]; lines.push([cell(r[0]),cell(r[1]),cell("2026-" + r[2]),cell(r[3])].join(",")); }
+    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "2026-Register.csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+
+  var jobs = [];
+  for(var n=1;n<=CHUNKS;n++){
+    jobs.push(fetch("data/register-" + (n<10?"0":"") + n + ".json").then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }));
+  }
+  Promise.all(jobs).then(function(parts){
+    parts.forEach(function(p){ p.forEach(function(r){ r.push(norm(r[0])); r.push(norm(r[0] + " " + r[3])); rows.push(r); }); });
+    csv.disabled = false;
+    run();
+  }).catch(function(){
+    count.textContent = "The Register could not load. Check your connection and refresh.";
+  });
+})();
+</script>
+</body>
+</html>
