@@ -27,7 +27,7 @@
 .reg-row{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem}
 .reg-row .nm{font-size:1.3rem;font-weight:800;line-height:1.25}
 .reg-row .nm span{color:var(--gold);font-weight:700}
-.reg-row .dt{color:var(--mute);font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin:.15rem 0 .35rem}
+.reg-row .dt{color:var(--dim);-webkit-text-fill-color:var(--dim);background:none;font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin:.15rem 0 .35rem}
 .reg-row .ds{font-size:1.15rem;color:var(--bone)}
 .reg-more{margin:1.2rem 0}
 .reg-tools{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
@@ -98,7 +98,7 @@
       .replace(/ł/g,"l").replace(/ø/g,"o").replace(/đ/g,"d").replace(/ß/g,"ss").replace(/æ/g,"ae").replace(/œ/g,"oe").replace(/ı/g,"i");
   }
   function esc(s){ return s.replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function prettyDate(md){ var p = md.split("-"); return MON[+p[0]] + " " + (+p[1]); }
+  function prettyDate(md){ var p = md.split("-"); return MON[+p[0]].split("").join("\u2060") + "\u2060 " + (+p[1]); }   // invisible joiners stop phones from tagging it as a date link
 
   function tokenRegex(t){
     var out = "";
